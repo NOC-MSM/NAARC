@@ -83,12 +83,12 @@ echo "Making sure that the correct modules are loaded"
 
 case "${HPC_TARG}"
   in
-  archer2) ENV_FILE=$REPO_DIR/scripts/env/archer2/${COMPILER}-${MPI_TARG}-ucx
+  cirrus) ENV_FILE=$REPO_DIR/scripts/env/cirrus/${COMPILER}-${MPI_TARG}
            if [ -f "$ENV_FILE" ]; then
-             . $REPO_DIR/scripts/env/archer2/${COMPILER}-${MPI_TARG}-ucx
+             . $REPO_DIR/scripts/env/cirrus/${COMPILER}-${MPI_TARG}
 	   else
 	     echo "ENV file not recognised"
-             echo "For archer2: [ cray || gnu ] && mpich are available"
+             echo "For cirrus: [ cray || gnu ] && mpich are available"
              exit 1
            fi
            export LD_LIBRARY_PATH=$CRAY_LD_LIBRARY_PATH:$LD_LIBRARY_PATH
@@ -112,8 +112,8 @@ case "${HPC_TARG}"
 #          fi
 #          ;;
   *)       echo "Machine not recognised"
-           echo "Machines available: archer2, anemone"
-           #echo "Machines available: archer2, anemone, metO"
+           echo "Machines available: cirrus, anemone"
+           #echo "Machines available: cirrus, anemone, metO"
            exit 1
 esac
 
@@ -136,7 +136,7 @@ case "${NEMO_VER}"
            cd nemo
            case "${HPC_TARG}"
              in
-             archer2) git sparse-checkout add /makenemo /mk /src /cfgs/SHARED /cfgs/ref_cfgs.txt /ext
+             cirrus) git sparse-checkout add /makenemo /mk /src /cfgs/SHARED /cfgs/ref_cfgs.txt /ext
 	              ;;
              *)       git sparse-checkout add makenemo mk src cfgs/SHARED cfgs/ref_cfgs.txt ext
 	              ;;
@@ -148,7 +148,7 @@ case "${NEMO_VER}"
            cd nemo
            case "${HPC_TARG}"
              in
-             archer2) git sparse-checkout add /makenemo /mk /src /cfgs/SHARED /cfgs/ref_cfgs.txt /ext
+             cirrus) git sparse-checkout add /makenemo /mk /src /cfgs/SHARED /cfgs/ref_cfgs.txt /ext
 	              ;;
              *)       git sparse-checkout add makenemo mk src cfgs/SHARED cfgs/ref_cfgs.txt ext
 	              ;;
@@ -246,8 +246,8 @@ then
 else
   case "${HPC_TARG}"
     in
-    archer2) ln -s /work/n01/shared/NAARC/$NEMO_VER INPUTS
-             ln -s /work/n01/shared/nemo/FORCING/JRA FORCING
+    cirrus) ln -s /epccfs/n01/shared/NAARC/$NEMO_VER INPUTS
+             ln -s /epccfs/n01/shared/nemo/FORCING/JRA FORCING
              ;;
     anemone) ln -s /dssgfs01/working/jdha/NAARC/$NEMO_VER INPUTS
              ln -s /dssgfs01/working/acc/FORCING/JRA FORCING
@@ -321,9 +321,9 @@ cd $CONFIG_DIR/EXPREF
 # Add ENV into runscipts
 case "${HPC_TARG}"
   in
-  archer2) sed -i "s?XXX_ENV_XXX?$REPO_DIR/scripts/env/archer2/${COMPILER}-${MPI_TARG}-ucx?" runscript.slurm
-           sed -i "s?XXX_ENV_XXX?$REPO_DIR/scripts/env/archer2/${COMPILER}-${MPI_TARG}-ucx?" runzip.slurm
-           sed -i "s?XXX_ENV_XXX?$REPO_DIR/scripts/env/archer2/${COMPILER}-${MPI_TARG}-ucx?" run_rebuild_zip.slurm
+  cirrus)  sed -i "s?XXX_ENV_XXX?$REPO_DIR/scripts/env/cirrus/${COMPILER}-${MPI_TARG}?" runscript.slurm
+           sed -i "s?XXX_ENV_XXX?$REPO_DIR/scripts/env/cirrus/${COMPILER}-${MPI_TARG}?" runzip.slurm
+           sed -i "s?XXX_ENV_XXX?$REPO_DIR/scripts/env/cirrus/${COMPILER}-${MPI_TARG}?" run_rebuild_zip.slurm
            ;;
   anemone) sed -i "s?XXX_ENV_XXX?$REPO_DIR/scripts/env/anemone/${COMPILER}-${MPI_TARG}?" runscript.slurm
            sed -i "s?XXX_ENV_XXX?$REPO_DIR/scripts/env/anemone/${COMPILER}-${MPI_TARG}?" runscript_MES_MO.slurm
