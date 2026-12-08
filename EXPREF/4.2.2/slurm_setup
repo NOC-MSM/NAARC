@@ -89,7 +89,7 @@ def main(args):
     prev_nodes = 0
     for het_group, values in hetjob_mapper.items():
         het_group_string = (
-            f"--het-group={het_group} --nodes={values['nnodes']}"
+            f"--het-group={het_group} --mem=0 --nodes={values['nnodes']}"
             +f" --ntasks={values['nnodes']*len(values['ex'])}"
             +f" --ntasks-per-node={len(values['ex'])}" if len(hetjob_mapper) > 1 else
             f"--ntasks={values['nnodes']*len(values['ex'])}"
@@ -102,7 +102,7 @@ def main(args):
         ]
         prev_nodes += values["nnodes"]
     #slurm = "\nsrun --mem-bind=local \\\n" + " \\\n: ".join(strings)
-    slurm = "\nsrun --mem-bind=local " + " : ".join(strings)
+    slurm = "\nsrun  --mem-bind=none " + " : ".join(strings)
 
     print(slurm)
 
