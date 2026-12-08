@@ -6,7 +6,7 @@
 #SBATCH --qos=serial
 #SBATCH --mem=124G
 
-. /work/n01/n01/jdha/cfgs/NAARC/scripts/env/archer2/gnu-mpich-ucx
+. XXX_ENV_XXX
 
 set -euo pipefail
 
@@ -19,7 +19,7 @@ for fname in "${roots[@]}"; do
     date
 
     log_file="rebuild_${fname}.log"
-    rebuild_cmd="/work/n01/n01/jdha/working_mes/nemo_main/tools/REBUILD_NEMO/rebuild_nemo"
+    rebuild_cmd="_path_to_rebuild_nemo_/REBUILD_NEMO/rebuild_nemo"
 
     if $rebuild_cmd -d 1 -x 256 -y 256 -z 75 -t 1 -p 24 "$fname" 96 > "$log_file" 2>&1; then
         echo "✅ Rebuild completed successfully for ${fname}.nc"

@@ -136,7 +136,7 @@ case "${NEMO_VER}"
            cd nemo
            case "${HPC_TARG}"
              in
-             cirrus) git sparse-checkout add /makenemo /mk /src /cfgs/SHARED /cfgs/ref_cfgs.txt /ext
+             cirruss) git sparse-checkout add /makenemo /mk /src /cfgs/SHARED /cfgs/ref_cfgs.txt /ext
 	              ;;
              *)       git sparse-checkout add makenemo mk src cfgs/SHARED cfgs/ref_cfgs.txt ext
 	              ;;
@@ -148,30 +148,13 @@ case "${NEMO_VER}"
            cd nemo
            case "${HPC_TARG}"
              in
-             cirrus) git sparse-checkout add /makenemo /mk /src /cfgs/SHARED /cfgs/ref_cfgs.txt /ext
+             cirruss) git sparse-checkout add /makenemo /mk /src /cfgs/SHARED /cfgs/ref_cfgs.txt /ext
 	              ;;
              *)       git sparse-checkout add makenemo mk src cfgs/SHARED cfgs/ref_cfgs.txt ext
 	              ;;
              esac
 	   git checkout
            ;;
-esac
-
-# Now check EXTERNALS revision number before checking out the rest
-case "${NEMO_VER}"
-  in
-  4.2|4.2.?|5.*)
-      echo "Nothing to do as EXTERNALS are integral to $NEMO_VER"
-      ;;
-  *)
-      for ext_name in mk FCM IOIPSL
-        do
-        ext=`svn propget svn:externals | grep $ext_name | cut -c2-`
-        svn co http://forge.ipsl.jussieu.fr/nemo/svn/$ext
-      done
-      ext=`svn propget svn:externals | grep makenemo | cut -c2-`
-      svn export http://forge.ipsl.jussieu.fr/nemo/svn/$ext
-      ;;
 esac
 
 # Setup the directory structure
@@ -193,26 +176,19 @@ case "${XIOS_VER}"
            exit 1
 esac
 
-
-if [[ "$NEMO_VER" == 5.* && "$XIOS_VER" == 3 ]]; then
-    svn checkout  http://forge.ipsl.jussieu.fr/ioserver/svn/XIOS3/trunk@2904 xios
-    cd xios
-    cp $REPO_DIR/arch/xios/3/* ./arch
-else
-  case "${NEMO_VER}"
-    in
-    4.2|4.2.?|5.*) svn checkout  http://forge.ipsl.jussieu.fr/ioserver/svn/XIOS/trunk@2379 xios
-           cd xios
-           cp $REPO_DIR/arch/xios/2/* ./arch
-           ;;
-    4.0.?)   svn co http://forge.ipsl.jussieu.fr/ioserver/svn/XIOS/branchs/xios-2.5@1964 xios
-           cd xios
-           cp $REPO_DIR/arch/xios/2.5/* ./arch
-           ;;
-  *)       echo "Nemo v < 4 is not supported by XIOS 2.5"
-           exit 1
-  esac
-fi
+case "${XIOS_VER}"
+  in
+  2) git clone -b XIOS2 https://gitlab.in2p3.fr/ipsl/projets/xios-projects/xios.git xios
+         cd xios
+         cp $REPO_DIR/arch/xios/2/* ./arch
+         ;;
+  3) git clone -b xios-3.0.x https://gitlab.in2p3.fr/ipsl/projets/xios-projects/xios.git xios
+         cd xios
+         cp $REPO_DIR/arch/xios/3/* ./arch
+         ;;
+  *)     echo "Nemo v < 4.2 is not supported by XIOS 2.5"
+         exit 1
+esac
 
 echo "Compiling xios"
 ./make_xios --full --prod --arch ${HPC_TARG}-${COMPILER}-${MPI_TARG} --netcdf_lib netcdf4_par --job 10
@@ -235,7 +211,7 @@ export CONFIG_DIR=$WORK_DIR/nemo/cfgs/NAARC
 
 cd $CONFIG_DIR
 
-## Download the input data
+# Download the input data
 
 if "${DIO_TARG}"
 then
@@ -247,7 +223,7 @@ else
   case "${HPC_TARG}"
     in
     cirrus) ln -s /epccfs/n01/shared/NAARC/$NEMO_VER INPUTS
-             ln -s /epccfs/n01/shared/nemo/FORCING/JRA FORCING
+             ln -s /epccfs/n01/shared/FORCING/JRA FORCING
              ;;
     anemone) ln -s /dssgfs01/working/jdha/NAARC/$NEMO_VER INPUTS
              ln -s /dssgfs01/working/acc/FORCING/JRA FORCING
@@ -258,11 +234,8 @@ else
   esac
 fi
 
-if [[ "$NEMO_VER" == 5.* && "$XIOS_VER" == 3 ]]; then
-  cp -r $REPO_DIR/EXPREF/${NEMO_VER}_x${XIOS_VER}/ EXPREF
-else
-  cp -r $REPO_DIR/EXPREF/$NEMO_VER/ EXPREF
-fi
+cp -r $REPO_DIR/EXPREF/$NEMO_VER/ EXPREF
+
 cd $CONFIG_DIR/EXPREF
 
 mkdir meta_out
@@ -273,18 +246,6 @@ mkdir OUTPUTS_PROCESSED
 mkdir OUTPUTS_ZIP
 
 ln -s $XIOS_DIR/bin/xios_server.exe $CONFIG_DIR/EXPREF/xios_server.exe
-
-# Link some files from INPUTS that are hardwired to be in the experiment directory
-#ln -s INPUTS/K1rowdrg_R025_modif_nonpositive.nc K1rowdrg.nc
-#ln -s INPUTS/M2rowdrg_R025_modif_nonpositive.nc M2rowdrg.nc
-#ln -s INPUTS/mask_itf_ORCA025ext.nc mask_itf.nc
-#ln -s INPUTS/bfr_coef.nc .
-#ln -s INPUTS/shlat2d.nc .
-#case "${NEMO_VER}"
-#  in
-#  4.2.?)  ln -s INPUTS/zdfiwm_forcing.nc .
-#           ;;
-#esac
 
 # Copy remaining information
 case "${NEMO_VER}"
@@ -301,20 +262,6 @@ if [[ "$NEMO_VER" == 5.* && "$XIOS_VER" == 3 ]]; then
 else
   cp $REPO_DIR/CPP/$NEMO_VER/cpp_NAARC.fcm $CONFIG_DIR/
 fi
-
-# copy CPOM changes for form drag into MY_SRC if 4.2.2
-
-# *********** Commenting out the following as code now in MY_SRC **************
-#case "${NEMO_VER}"
-#  in
-#      4.2.2) cd $CONFIG_DIR/MY_SRC
-#             for fname in  icefrm.F90 icedyn_rhg_eap.F90 iceistate.F90 icesbc.F90 iceupdate.F90 icedyn_rhg_evp.F90 ice.F90 icestp.F90 icevar.F90 icewri.F90 icethd_pnd.F90
-#             do
-#               curl https://forge.nemo-ocean.eu/nemo/nemo/-/raw/338-cpom-developments-for-nemov4-2/src/ICE/$fname -o $fname
-#             done
-#             curl https://forge.nemo-ocean.eu/nemo/nemo/-/raw/338-cpom-developments-for-nemov4-2/src/OCE/SBC/sbcblk.F90 -o sbcblk.F90
-#             ;;
-#esac
 
 cd $CONFIG_DIR/EXPREF
 
@@ -351,7 +298,13 @@ done
 cd $WORK_DIR/nemo
 
 echo "Compiling nemo NAARC Config"
-./makenemo -m ${HPC_TARG}-${COMPILER}-${MPI_TARG} -r NAARC -n NAARC -j 16
+case "${XIOS_VER}"
+  in
+  2) ./makenemo -m ${HPC_TARG}-${COMPILER}-${MPI_TARG} -r NAARC -n NAARC -j 16
+         ;;
+  3) ./makenemo -m ${HPC_TARG}-${COMPILER}-${MPI_TARG} -r NAARC -n NAARC add_key "key_xios3" -j 16
+         ;;
+esac
 
 echo
 echo "  Auto-Config: NAARC"
