@@ -98,7 +98,7 @@
     sn_msk  = 'LSM', 24.0, 'tmask', .false., .false., 'daily', '', '', '',
 /
 
-======================================================================
+!!======================================================================
 !!            ***  Surface Boundary Condition namelists  ***          !!
 !!                                                                    !!
 !!   namsbc          surface boundary condition manager                 (default: NO selection)
