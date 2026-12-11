@@ -35,10 +35,8 @@
 !-----------------------------------------------------------------------
    nn_no       =       0   !  Assimilation cycle index
    cn_exp      =  "XXX_EXP_XXX"  !  experience name
-!  nn_it000    =    XXX_TST_XXX   !  first time step
-   nn_it000    =    1   !  first time step
-   nn_itend    =    288   !  last  time step (std 5840)
-!  nn_itend    =    XXX_TEN_XXX   !  last  time step (std 5840)
+   nn_it000    =    XXX_TST_XXX   !  first time step
+   nn_itend    =    XXX_TEN_XXX   !  last  time step (std 5840)
    nn_date0    =  XXX_YEAR_XXX0101   !  date at nit_0000 (format yyyymmdd) used if ln_rstart=F or (ln_rstart=T and nn_rstctl=0 or 1)
    nn_time0    =       0000   !  initial time of day in hhmm
    nn_leapy    =       1   !  Leap year calendar (1) or not (0)
@@ -666,6 +664,8 @@
    ln_trdmxl_restart = .false.         !  restart for ML diagnostics
    ln_trdmxl_instant = .true.         !  flag to diagnose trends of instantantaneous or mean ML T/S
    rn_rho_c = 0.01
+/
+!-----------------------------------------------------------------------
 &namhsb        !  Heat and salt budgets                                 (default: OFF)
 !-----------------------------------------------------------------------
    ln_diahsb   =.false.,   !  output the heat and salt budgets (T) or not (F)
